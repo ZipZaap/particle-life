@@ -1,0 +1,40 @@
+{
+  "window": {
+    "width": 1600,
+    "height": 800,
+    "frameRateLimit": 60
+  },
+
+  "particles": {
+    "typeCount": 4,
+    "particlesPerType": 1000,
+    "radius": 1.5
+  },
+
+  "_comment_useGpu": "false = CPU (spatial grid), true = GPU (CUDA). Toggle live with the G key. For the GPU to shine, raise particlesPerType into the thousands.",
+  "useGpu": true,
+
+  "physics": {
+    "dt": 0.015,
+    "friction": 0.10,
+    "rMax": 90,
+    "beta": 0.30,
+    "forceFactor": 8
+  },
+
+  "colors": [
+    [255, 0, 0],
+    [80, 200, 120],
+    [80, 160, 255],
+    [240, 200, 60],
+    [200, 80, 220]
+  ],
+
+  "_comment_attraction": "How type i is pulled toward type j (rows = i). Positive attracts, negative repels, roughly -1..1. Set to null (or remove it) to get a fresh random matrix each run.",
+  "attraction": [
+    [ 0.5, -0.2,  0.8, -0.6],
+    [-0.4,  0.6, -0.3,  0.2],
+    [ 0.1,  0.7,  0.5, -0.8],
+    [ 0.9, -0.5,  0.3,  0.4]
+  ]
+}

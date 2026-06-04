@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Particle Life - .gitignore
+#
+# Rule of thumb: commit SOURCE and things that DESCRIBE how to build
+# (src/, CMakeLists.txt, CMakePresets.json, vcpkg.json, config.json).
+# Ignore everything that is GENERATED and can be rebuilt from those.
+# ---------------------------------------------------------------------------
+
+# CMake build tree (compiled objects, the .exe, copied DLLs, CMake cache, and
+# the vcpkg_installed/ folder of fetched dependencies all live here).
+/build/
+build*/
+out/
+
+# vcpkg artifacts (if ever generated outside build/)
+vcpkg_installed/
+
+# Visual Studio / MSBuild
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.vcxproj.user
+
+# Per-user CMake presets (machine-specific overrides)
+CMakeUserPresets.json
+
+# Compiled / intermediate artifacts
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.dll
+*.lib
+*.exp
+
+# Editor / OS noise
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Local agent/tooling state (not part of the project)
+.claude/
+
+# Editor config: uncomment to keep your VS Code build tasks private.
+# .vscode/
