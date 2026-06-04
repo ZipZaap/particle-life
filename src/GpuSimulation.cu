@@ -2,9 +2,6 @@
 
 #include <cuda_runtime.h>
 
-// Thrust is CUDA's built-in library of parallel algorithms (sort, scan, ...).
-// We use it to sort particles by their grid cell -- the parallel equivalent of
-// std::sort, but running on the GPU.
 #include <thrust/device_ptr.h>
 #include <thrust/execution_policy.h>
 #include <thrust/sort.h>
@@ -18,11 +15,6 @@
 
 // ---------------------------------------------------------------------------
 // Error checking helper.
-//
-// CUDA calls return an error code instead of throwing. This macro wraps a call,
-// checks the code, and aborts with a clear message if something went wrong.
-// `do { ... } while (0)` is a C/C++ idiom that lets a multi-statement macro be
-// used like a single statement (with a trailing semicolon).
 // ---------------------------------------------------------------------------
 #define CUDA_CHECK(call)                                                        \
     do {                                                                        \
@@ -67,7 +59,7 @@ __global__ void computeForcesKernel(
     // This thread's particle index. blockIdx/blockDim/threadIdx are built-in
     // CUDA variables describing where this thread sits in the launch grid.
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n) return;   // guard: the last block may have spare threads
+    if (i >= n) return;
 
     const float aix = px[i];
     const float aiy = py[i];
@@ -245,8 +237,7 @@ GpuSimulation::GpuSimulation(const Config& config)
     uploadAttraction();
     reset();
 
-    // Report which GPU we are using -- a nice confirmation it really is running
-    // on the 4080 and not silently falling back.
+    // Report which GPU we are using
     int dev = 0;
     cudaDeviceProp prop{};
     if (cudaGetDevice(&dev) == cudaSuccess &&
@@ -272,8 +263,6 @@ void GpuSimulation::setupGrid()
     m_cols = std::max(1, static_cast<int>(w / cell));
     m_rows = std::max(1, static_cast<int>(h / cell));
 
-    // Need at least 3 cells per axis for the wrapped 3x3 scan not to revisit a
-    // cell; otherwise fall back to the brute-force kernel.
     m_useGrid = (m_cols >= 3 && m_rows >= 3);
 
     m_cellW = w / static_cast<float>(m_cols);
@@ -294,7 +283,6 @@ void GpuSimulation::allocate()
     const size_t matN = static_cast<size_t>(m_config.typeCount) * m_config.typeCount;
     CUDA_CHECK(cudaMalloc(&d_attraction, matN * sizeof(float)));
 
-    // Grid working arrays.
     CUDA_CHECK(cudaMalloc(&d_cellId,    static_cast<size_t>(m_count) * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&d_index,     static_cast<size_t>(m_count) * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&d_cellStart, static_cast<size_t>(m_numCells) * sizeof(int)));

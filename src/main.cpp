@@ -14,10 +14,7 @@
 
 namespace
 {
-    // Build the requested backend. If the GPU is asked for but fails to
-    // initialise (no CUDA device, out of memory, ...), fall back to the CPU so
-    // the program still runs. Returns a unique_ptr -- a smart pointer that owns
-    // the object and deletes it automatically, so we never leak.
+    // Build the requested backend.
     std::unique_ptr<ISimulation> makeSimulation(const Config& config, bool useGpu)
     {
         if (useGpu)
@@ -92,7 +89,7 @@ int main(int argc, char* argv[])
                     simulation = makeSimulation(config, useGpu);
                 }
                 else if (key->code == sf::Keyboard::Key::N)
-                    simulation->reset();               // same matrix, new positions
+                    simulation->reset();
                 else if (key->code == sf::Keyboard::Key::G)
                 {
                     // Toggle between CPU and GPU backends, keeping the same config.

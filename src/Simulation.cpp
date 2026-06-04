@@ -7,8 +7,6 @@
 Simulation::Simulation(const Config& config)
     : m_config(config)
 {
-    // If the caller forgot to set up the matrix, give it one so we never
-    // index into an empty vector.
     if (m_config.attraction.empty())
         m_config.randomizeAttraction();
 
@@ -21,18 +19,12 @@ void Simulation::setupGrid()
     const float w = static_cast<float>(m_config.windowWidth);
     const float h = static_cast<float>(m_config.windowHeight);
 
-    // Cells must be at least rMax across, so that a particle's interaction
-    // range never reaches beyond the immediately neighbouring cells.
     const float cell = std::max(m_config.rMax, 1.f);
     m_cols = std::max(1, static_cast<int>(w / cell));
     m_rows = std::max(1, static_cast<int>(h / cell));
 
-    // The 3x3 neighbour scan with wrap-around only works without visiting a
-    // cell twice when there are at least 3 cells in each direction. If rMax is
-    // so large the grid is tiny, fall back to checking all particles.
     m_useGrid = (m_cols >= 3 && m_rows >= 3);
 
-    // Size each cell so the cells tile the world exactly (>= rMax by the above).
     m_cellW = w / static_cast<float>(m_cols);
     m_cellH = h / static_cast<float>(m_rows);
 
@@ -50,8 +42,7 @@ void Simulation::rebuildGrid()
     {
         const Particle& p = m_particles[i];
 
-        // Which column/row does this particle fall in? Clamp guards against a
-        // particle sitting exactly on the far edge.
+        // Which column/row does this particle fall in? 
         int cx = std::clamp(static_cast<int>(p.position.x / m_cellW), 0, m_cols - 1);
         int cy = std::clamp(static_cast<int>(p.position.y / m_cellH), 0, m_rows - 1);
 
@@ -138,8 +129,6 @@ void Simulation::update()
     const float w = static_cast<float>(m_config.windowWidth);
     const float h = static_cast<float>(m_config.windowHeight);
 
-    // Sort particles into grid cells so each one only has to look at nearby
-    // particles instead of all of them.
     rebuildGrid();
 
     const int n = static_cast<int>(m_particles.size());
@@ -152,13 +141,11 @@ void Simulation::update()
 
         if (m_useGrid)
         {
-            // Which cell is particle a in?
             const int cx = std::clamp(static_cast<int>(a.position.x / m_cellW), 0, m_cols - 1);
             const int cy = std::clamp(static_cast<int>(a.position.y / m_cellH), 0, m_rows - 1);
 
             // Scan the 3x3 block of cells around it (wrapping at the edges so
-            // the torus stays seamless). Only these cells can hold particles
-            // within rMax.
+            // the torus stays seamless). Only these cells can hold particles within rMax.
             for (int dy = -1; dy <= 1; ++dy)
             {
                 const int ny = (cy + dy + m_rows) % m_rows;
@@ -195,8 +182,7 @@ void Simulation::update()
         a.velocity += totalForce * dt;
     }
 
-    // Move every particle and wrap its position into the visible area, using
-    // the same w/h as above.
+    // Move every particle and wrap its position into the visible area
     for (Particle& p : m_particles)
     {
         p.position += p.velocity * dt;

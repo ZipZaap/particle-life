@@ -101,7 +101,7 @@ All tunables live in [`config.json`](config.json) and reload live with `L`:
 | `particles.radius` | dot size in pixels |
 | `useGpu` | start on GPU (`true`) or CPU (`false`); also toggled with `G` |
 | `physics.dt` | timestep |
-| `physics.friction` | velocity damping (0–1) |
+| `physics.friction` | velocity damping |
 | `physics.rMax` | interaction radius |
 | `physics.beta` | size of the repulsive core (fraction of `rMax`) |
 | `physics.forceFactor` | global strength multiplier |

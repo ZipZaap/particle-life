@@ -43,7 +43,7 @@ private:
     void setupGrid();             // compute grid dimensions from window + rMax
 
     Config                m_config;
-    std::vector<Particle> m_particles;   // host copy, kept in sync for rendering
+    std::vector<Particle> m_particles;
     int                   m_count = 0;
 
     // Pointers into GPU ("device") memory. Named d_ by convention.
@@ -52,7 +52,7 @@ private:
     float* d_velX = nullptr;
     float* d_velY = nullptr;
     int*   d_type = nullptr;
-    float* d_attraction = nullptr;       // flattened typeCount x typeCount matrix
+    float* d_attraction = nullptr;
 
     // ---- Spatial grid (GPU) -----------------------------------------------
     // Same idea as the CPU grid, but the binning happens on the GPU each frame:

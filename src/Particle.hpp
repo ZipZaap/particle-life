@@ -4,9 +4,6 @@
 
 // A single particle. This is a "plain data" struct: it just holds values and
 // has no behaviour of its own. The physics that moves it lives in Simulation.
-//
-// `sf::Vector2f` is SFML's 2D vector of floats. It supports +, -, and
-// multiplication by a scalar, which makes the physics code read naturally.
 struct Particle
 {
     sf::Vector2f position;            // where the particle is, in pixels

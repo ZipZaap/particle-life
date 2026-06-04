@@ -4,15 +4,10 @@
 
 #include <fstream>
 
-// Pull in the JSON type under a short name. `nlohmann::json` is a single type
-// that can hold an object, array, number, string, etc. -- like a Python dict.
 using json = nlohmann::json;
 
 namespace
 {
-    // Small helper: read key `name` from object `j` into `out`, but only if it
-    // exists. If it's absent, `out` is left untouched (keeping its default).
-    // The template means this one function works for int, float, bool, ...
     template <typename T>
     void readInto(const json& j, const char* name, T& out)
     {
@@ -30,8 +25,6 @@ bool loadConfigFromFile(const std::string& path, Config& config, std::string& er
         return false;
     }
 
-    // Parsing can throw if the JSON is malformed; catch it and report cleanly
-    // rather than letting the program crash.
     json j;
     try
     {
@@ -73,7 +66,6 @@ bool loadConfigFromFile(const std::string& path, Config& config, std::string& er
             readInto(p, "forceFactor", config.forceFactor);
         }
 
-        // Colours: an array of [r, g, b] triples.
         if (j.contains("colors") && j.at("colors").is_array())
         {
             std::vector<sf::Color> colors;
@@ -91,9 +83,6 @@ bool loadConfigFromFile(const std::string& path, Config& config, std::string& er
                 config.colors = colors;
         }
 
-        // Attraction matrix: an array of rows. If it's present and the size
-        // matches typeCount, use it. Otherwise leave config.attraction empty
-        // so the Simulation fills it with random values.
         if (j.contains("attraction") && j.at("attraction").is_array())
         {
             const json& m = j.at("attraction");
@@ -120,7 +109,6 @@ bool loadConfigFromFile(const std::string& path, Config& config, std::string& er
     }
     catch (const json::exception& e)
     {
-        // A field had the wrong type (e.g. a string where a number was expected).
         error = std::string("error reading config: ") + e.what();
         return false;
     }

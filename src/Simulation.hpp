@@ -7,20 +7,12 @@
 #include <vector>
 
 // Simulation owns the particles and advances the physics one step at a time.
-//
-// It is the CPU backend: it implements the ISimulation interface, so main.cpp
-// can use it interchangeably with the GPU backend. `: public ISimulation` means
-// "Simulation is a kind of ISimulation".
 class Simulation : public ISimulation
 {
 public:
-    // Build a simulation from a configuration. The Config is copied in, so the
-    // simulation keeps its own snapshot of the settings.
+    // Build a simulation from a configuration.
     explicit Simulation(const Config& config);
 
-    // `override` tells the compiler "this is meant to replace a virtual method
-    // from the base class". If the signature ever stops matching, you get a
-    // compile error instead of a silent bug.
     void reset()  override;
     void update() override;
 
@@ -40,9 +32,7 @@ private:
     // toroidal wrap. Returns {0,0} if they are out of range or identical.
     sf::Vector2f interaction(const Particle& a, const Particle& b) const;
 
-    // Work out the grid dimensions from the window size and rMax.
     void setupGrid();
-    // Drop every particle into its grid cell (called once per update()).
     void rebuildGrid();
 
     Config                m_config;
@@ -52,8 +42,8 @@ private:
     // The world is divided into a grid of cells, each at least rMax wide/tall.
     // m_cells[cy * m_cols + cx] holds the indices of the particles in that cell.
     // Because forces vanish beyond rMax, each particle only needs to look at
-    // its own cell and the 8 cells around it -- not all the others.
-    bool  m_useGrid = false;   // false if the grid is too coarse to help
+    // its own cell and the 8 cells around it - not all the others.
+    bool  m_useGrid = false;
     int   m_cols = 1;
     int   m_rows = 1;
     float m_cellW = 1.f;
